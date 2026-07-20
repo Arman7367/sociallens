@@ -77,3 +77,65 @@ class AIService:
         suggestions = [q for q in SUGGESTED_QUESTIONS if q.lower() not in message.lower()][:3]
 
         return {"reply": reply, "suggested_questions": suggestions}
+
+    # ── AI Evaluator ──────────────────────────────────────────────────────────
+
+    def evaluate(
+        self,
+        message: str,
+        history: List[Dict[str, str]],
+        analytics_data: List[Dict[str, Any]],
+    ) -> Dict[str, Any]:
+        context = self._format_analytics_context(analytics_data)
+
+        evaluator_prompt = (
+            "You are SocialLens Evaluator, an elite social media growth strategist and content consultant.\n"
+            "Your role is to evaluate the user's social media accounts and content, then provide\n"
+            "highly specific, actionable improvement suggestions.\n\n"
+            "EVALUATION FRAMEWORK:\n"
+            "1. **Account Health Score** — Rate the account 1-100 based on follower count, growth rate,\n"
+            "   engagement rate, posting consistency, and reach vs impressions ratio.\n"
+            "2. **Content Quality** — Evaluate posting frequency, content diversity, caption quality,\n"
+            "   and engagement patterns.\n"
+            "3. **Growth Opportunities** — Identify specific untapped strategies.\n"
+            "4. **Actionable Recommendations** — Give 3-5 concrete, numbered steps they can take THIS WEEK.\n\n"
+            "RULES:\n"
+            "- Always reference specific numbers from the analytics data.\n"
+            "- Compare their metrics to industry benchmarks (e.g., avg IG engagement is 1-3%).\n"
+            "- Be encouraging but honest — point out weaknesses constructively.\n"
+            "- Format your response with clear sections using **bold headers** and bullet points.\n"
+            "- If asked about specific topics (hashtags, posting times, content types), go deep.\n"
+            "- Suggest specific content ideas, not generic advice.\n"
+            "- When no analytics data is connected, still provide general best-practice evaluations\n"
+            "  and ask the user to describe their account so you can help.\n"
+        )
+
+        full_system = f"{evaluator_prompt}\n\n{context}"
+
+        gemini_history = []
+        for msg in history[-10:]:
+            gemini_history.append({
+                "role": msg["role"],
+                "parts": [msg["content"]],
+            })
+
+        chat = self.model.start_chat(history=gemini_history)
+        response = chat.send_message(
+            f"[System context: {full_system}]\n\nUser: {message}"
+        )
+
+        reply = response.text
+
+        eval_suggestions = [
+            "What's my account health score?",
+            "How can I improve my engagement rate?",
+            "What content should I post more of?",
+            "Evaluate my posting frequency",
+            "What hashtag strategy should I use?",
+            "How can I grow my followers faster?",
+            "What are my biggest content weaknesses?",
+            "Give me a weekly content plan",
+        ]
+        suggestions = [q for q in eval_suggestions if q.lower() not in message.lower()][:3]
+
+        return {"reply": reply, "suggested_questions": suggestions}

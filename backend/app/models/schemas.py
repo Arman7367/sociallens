@@ -92,3 +92,14 @@ class ChatRequest(BaseModel):
 class ChatResponse(BaseModel):
     reply: str
     suggested_questions: List[str] = []
+
+
+# ── AI Evaluator ─────────────────────────────────────────────────────────────
+
+class EvaluateRequest(BaseModel):
+    message: str
+    history: List[ChatMessage] = []
+
+class EvaluateResponse(BaseModel):
+    reply: str
+    suggested_questions: List[str] = []

@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LayoutDashboard, BarChart2, FileText, Settings, LogOut, Zap } from "lucide-react";
+import { LayoutDashboard, BarChart2, FileText, Settings, LogOut, Zap, Sparkles } from "lucide-react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/lib/auth";
@@ -11,6 +11,7 @@ const NAV = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/analytics", label: "Analytics", icon: BarChart2 },
   { href: "/reports",   label: "Reports",   icon: FileText },
+  { href: "/evaluator", label: "AI Evaluator", icon: Sparkles },
   { href: "/settings",  label: "Settings",  icon: Settings },
 ];
 
