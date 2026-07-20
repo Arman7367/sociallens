@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+venv/
+.env
+*.egg-info/
+dist/
+
+# Node
+node_modules/
+.next/
+.env.local
+*.log
+
+# Docker
+.dockerignore
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Misc
+*.pdf
+gh.zip
+{frontend,backend}/
+{app,components,lib,hooks,types,public}/
+{api/
+dsa soln.cpp
+dsa solutions.txt
+.vercel/
