@@ -25,6 +25,7 @@ ALLOWED_ORIGINS = [
     settings.FRONTEND_URL,
     "http://localhost:3000",
     "https://sociallens-app.vercel.app",
+    "https://sociallens-navy.vercel.app",
 ]
 
 # Also allow any Vercel preview deployments
