@@ -1,8 +1,18 @@
-import google.generativeai as genai
+from google import genai
 from typing import List, Dict, Any
 from app.config import settings
 
-genai.configure(api_key=settings.GEMINI_API_KEY)
+_client = None
+
+
+def _get_client():
+    global _client
+    if _client is None:
+        _client = genai.Client(api_key=settings.GEMINI_API_KEY)
+    return _client
+
+
+MODEL = "gemini-1.5-flash"
 
 SYSTEM_PROMPT = """You are SocialLens AI, an expert social media analytics assistant.
 You have access to the user's live analytics data from Instagram and YouTube.
@@ -27,7 +37,7 @@ SUGGESTED_QUESTIONS = [
 
 class AIService:
     def __init__(self):
-        self.model = genai.GenerativeModel("gemini-1.5-flash")
+        pass
 
     def _format_analytics_context(self, analytics_data: List[Dict[str, Any]]) -> str:
         if not analytics_data:
@@ -49,6 +59,25 @@ class AIService:
 
         return "\n".join(lines)
 
+    def _build_contents(
+        self,
+        history: List[Dict[str, str]],
+        system_prompt: str,
+        message: str,
+    ) -> List[dict]:
+        """Build the contents list for the new google-genai SDK."""
+        contents = []
+        # Add recent history (last 10 exchanges)
+        for msg in history[-10:]:
+            role = "user" if msg["role"] == "user" else "model"
+            contents.append({"role": role, "parts": [{"text": msg["content"]}]})
+        # Append current user message with system context injected
+        contents.append({
+            "role": "user",
+            "parts": [{"text": f"[System context: {system_prompt}]\n\nUser: {message}"}],
+        })
+        return contents
+
     def chat(
         self,
         message: str,
@@ -58,17 +87,11 @@ class AIService:
         context = self._format_analytics_context(analytics_data)
         full_system = f"{SYSTEM_PROMPT}\n\n{context}"
 
-        # Build chat history for Gemini
-        gemini_history = []
-        for msg in history[-10:]:  # last 10 messages for context window
-            gemini_history.append({
-                "role": msg["role"],
-                "parts": [msg["content"]],
-            })
+        contents = self._build_contents(history, full_system, message)
 
-        chat = self.model.start_chat(history=gemini_history)
-        response = chat.send_message(
-            f"[System context: {full_system}]\n\nUser: {message}"
+        response = _get_client().models.generate_content(
+            model=MODEL,
+            contents=contents,
         )
 
         reply = response.text
@@ -111,17 +134,11 @@ class AIService:
         )
 
         full_system = f"{evaluator_prompt}\n\n{context}"
+        contents = self._build_contents(history, full_system, message)
 
-        gemini_history = []
-        for msg in history[-10:]:
-            gemini_history.append({
-                "role": msg["role"],
-                "parts": [msg["content"]],
-            })
-
-        chat = self.model.start_chat(history=gemini_history)
-        response = chat.send_message(
-            f"[System context: {full_system}]\n\nUser: {message}"
+        response = _get_client().models.generate_content(
+            model=MODEL,
+            contents=contents,
         )
 
         reply = response.text

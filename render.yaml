@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: sociallens-backend
+    env: python
+    region: oregon
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: SECRET_KEY
+        value: 1HV8eRHSj5NZsenQpiwX3Vgrxi6WxKEy3mRLoyLTjvj
+      - key: ALGORITHM
+        value: HS256
+      - key: ACCESS_TOKEN_EXPIRE_MINUTES
+        value: "10080"
+      - key: GEMINI_API_KEY
+        value: AIzaSyBKuvJxEPk4g2r93tyNX_S_AbpiUZKeMk8
+      - key: FRONTEND_URL
+        value: https://sociallens-app.vercel.app
+      - key: MONGODB_URL
+        value: mongodb://localhost:27017/sociallens
+      - key: PYTHON_VERSION
+        value: "3.11.0"
